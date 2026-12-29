@@ -1,0 +1,858 @@
+/* ---- Ribbon icon & tab header icon ---- */
+
+/* The line-view icon uses currentColor, so the ribbon button and the
+   StoryLines tab header both pick up the brand colour here, lighter on dark
+   themes for legibility. Targeted at the tab header's `svg` itself rather
+   than `.workspace-tab-header-inner-icon` — the element Obsidian's own
+   active-tab rule sets `color` on — so this sets the colour directly on the
+   icon instead of relying on it being inherited from that parent. A directly
+   set value always wins over an inherited one regardless of the two rules'
+   relative specificity, so this covers the active tab too without
+   `!important`. */
+.scribe-ribbon-icon,
+.scribe-ribbon-icon:hover,
+.workspace-tab-header[data-type="scribe-line-view"] svg {
+	color: #81096b;
+}
+
+.theme-dark .scribe-ribbon-icon,
+.theme-dark .scribe-ribbon-icon:hover,
+.theme-dark .workspace-tab-header[data-type="scribe-line-view"] svg {
+	color: #b851a5;
+}
+
+/* ---- Line view ---- */
+
+.scribe-canvas-view {
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.scribe-canvas-toolbar {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	padding: var(--size-4-2) var(--size-4-3);
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+/* Pushes everything after it to the right edge of the toolbar. */
+.scribe-canvas-toolbar-spacer {
+	flex: 1;
+}
+
+.scribe-canvas-book-name {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.scribe-canvas-toolbar button {
+	font-size: var(--font-ui-smaller);
+	padding: var(--size-2-1) var(--size-4-2);
+}
+
+/* Icon-only toolbar buttons: "add the lines the outline names" and the date order toggle. */
+.scribe-canvas-toolbar button.scribe-canvas-refresh,
+.scribe-canvas-toolbar button.scribe-canvas-date-order {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--size-2-1) var(--size-4-3);
+}
+
+.scribe-canvas-refresh .svg-icon,
+.scribe-canvas-date-order .svg-icon {
+	width: 16px;
+	height: 16px;
+	stroke-width: 2.75px;
+}
+
+.scribe-canvas-notice {
+	padding: var(--size-4-6) var(--size-4-4);
+	color: var(--text-muted);
+	max-width: 40rem;
+}
+
+.scribe-canvas-notice button {
+	margin-top: var(--size-4-3);
+}
+
+.scribe-canvas-scroll {
+	flex: 1;
+	overflow: auto;
+	background: var(--background-secondary);
+}
+
+.scribe-canvas-board {
+	display: flex;
+	flex-direction: column;
+	width: max-content;
+	min-width: 100%;
+}
+
+.scribe-canvas-line {
+	display: flex;
+	align-items: stretch;
+
+	/* Sized for a title up to its 2-line clamp plus context/summary/footer — a
+	   free-text title (e.g. an Outline "1 - The beginning" cell) routinely wraps
+	   to 2 lines where a bare number never did, so this needs more room than a
+	   single-line title alone would. */
+	min-height: max(190px, calc(var(--scribe-card-height, 0px) + var(--size-4-8)));
+}
+
+.scribe-canvas-line-header {
+	position: sticky;
+	left: 0;
+	z-index: 3;
+
+	/* fixed width — flex-basis + no grow/shrink + min-width:0 so content can't
+	   push it wider than 180px */
+	flex: 0 0 180px;
+	min-width: 0;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 6px;
+	padding: var(--size-4-2) var(--size-4-3);
+	background: var(--background-secondary);
+	border-right: 1px solid var(--background-modifier-border);
+}
+
+/* A short segment of the line's colour, joining the header to the rail line. */
+.scribe-canvas-line-header::after {
+	content: "";
+	position: absolute;
+	right: -1px;
+	top: 50%;
+	width: 12px;
+	height: 4px;
+	transform: translateY(-50%);
+	border-radius: 2px;
+	background: var(--scribe-line-color);
+}
+
+/* Line name + card count. Clicking the name swaps this row for an input. */
+.scribe-canvas-line-name-row {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+}
+
+.scribe-canvas-line-name {
+	flex: 0 1 auto;
+	min-width: 0;
+	padding: 2px 4px;
+	font-weight: 600;
+	color: var(--scribe-line-color);
+	border-radius: var(--radius-s);
+	cursor: text;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.scribe-canvas-line-name:hover,
+.scribe-canvas-line-name:focus-visible {
+	background: var(--background-modifier-hover);
+	outline: none;
+}
+
+.scribe-canvas-line-name-input {
+	flex: 1;
+	min-width: 0;
+	padding: 2px 4px;
+	font-weight: 600;
+	color: var(--text-normal);
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border-focus);
+	border-radius: var(--radius-s);
+}
+
+.scribe-canvas-line-controls {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.scribe-canvas-line-controls button {
+	flex: none;
+	width: 22px;
+	height: 22px;
+	min-width: 0;
+	min-height: 0;
+	padding: 0;
+	font-size: var(--font-ui-smaller);
+	line-height: 1;
+	box-shadow: none;
+}
+
+/* Native <input type=color> is a chunky OS control by default — reset it to a
+   plain 22x22 swatch. */
+.scribe-canvas-line-color {
+	flex: none;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	background: none;
+	cursor: pointer;
+	appearance: none;
+	/* stylelint-disable-next-line property-no-vendor-prefix -- appearance
+	   alone doesn't reset this control on older WebKit (e.g. iOS Safari's
+	   webview), which this plugin still needs to support (isDesktopOnly is
+	   false). */
+	-webkit-appearance: none;
+}
+
+.scribe-canvas-line-color::-webkit-color-swatch-wrapper {
+	padding: 0;
+}
+
+.scribe-canvas-line-color::-webkit-color-swatch {
+	border: none;
+	border-radius: 2px;
+}
+
+.scribe-canvas-line-count {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	font-size: var(--font-ui-medium);
+	color: var(--scribe-line-color);
+	font-weight: 600;
+}
+
+.scribe-canvas-line-count-icon {
+	display: inline-flex;
+}
+
+.scribe-canvas-line-count-icon .svg-icon {
+	width: 15px;
+	height: 15px;
+}
+
+.scribe-canvas-line-rail {
+	position: relative;
+	flex: 1 0 auto;
+	min-width: calc(var(--scribe-col-count) * var(--scribe-col-width));
+
+	/* Faint guide at every column boundary, so the gaps a user leaves between
+	   cards read as deliberate slots rather than empty space. */
+	background-image: repeating-linear-gradient(
+		to right,
+		transparent 0,
+		transparent calc(var(--scribe-col-width) - 1px),
+		var(--background-modifier-border) calc(var(--scribe-col-width) - 1px),
+		var(--background-modifier-border) var(--scribe-col-width)
+	);
+}
+
+/* The line itself: a thin coloured rule down the middle of the row. */
+.scribe-canvas-line-rail::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 50%;
+	height: 4px;
+	transform: translateY(-50%);
+	border-radius: 2px;
+	background: var(--scribe-line-color);
+}
+
+.scribe-canvas-card {
+	position: relative;
+	display: flex;
+	gap: var(--size-2-2);
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	box-shadow: var(--shadow-s);
+	padding: var(--size-4-2) var(--size-4-3);
+	cursor: grab;
+	touch-action: none;
+}
+
+/* Real cards reserve room at the bottom for the word count, pinned to the
+   corner regardless of how much other content the card shows above it. */
+.scribe-canvas-card--chapter,
+.scribe-canvas-card--scene {
+	padding-bottom: 28px;
+}
+
+.scribe-canvas-card:hover {
+	/* keep the card opaque (background stays var(--background-primary)); just lift it */
+	border-color: var(--background-modifier-border-hover);
+	box-shadow: var(--shadow-l);
+
+	/* above cards from neighbouring lines it may overlap */
+	z-index: 5;
+}
+
+/* Cards sit centred on the line, straddling it. */
+.scribe-canvas-line-rail .scribe-canvas-card {
+	position: absolute;
+	top: 50%;
+	left: calc(var(--scribe-card-x) * var(--scribe-col-width) + 12px);
+	width: calc(var(--scribe-col-width) - 24px);
+	transform: translateY(-50%);
+	border-left: 3px solid var(--scribe-line-color);
+}
+
+/* :hover sets `border-color` (all four sides), which would wipe the coloured
+   left edge — re-assert the line colour so every rail card keeps it. */
+.scribe-canvas-line-rail .scribe-canvas-card:hover {
+	border-left-color: var(--scribe-line-color);
+}
+
+/* A rail with time gaps draws its column guides as elements (see renderGapGuides),
+   because its slots aren't all one column wide. */
+.scribe-canvas-line-rail.has-gaps {
+	background-image: none;
+}
+
+.scribe-canvas-guide {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: calc(var(--scribe-guide-x) * var(--scribe-col-width) - 1px);
+	width: 1px;
+	background: var(--background-modifier-border);
+}
+
+/* A time gap in the Chronological view: a small card-like chip with "…" centred
+   on the line, in a slice of the axis narrower than a column. */
+.scribe-canvas-line-rail .scribe-canvas-gap {
+	position: absolute;
+	top: 50%;
+	left: calc(var(--scribe-gap-x) * var(--scribe-col-width));
+	width: calc(var(--scribe-gap-width) * var(--scribe-col-width));
+	transform: translateY(-50%);
+	display: flex;
+	justify-content: center;
+}
+
+.scribe-canvas-gap-dots {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--size-2-2);
+	width: calc(100% - 2 * var(--size-4-2));
+	padding: var(--size-4-5) 0;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	box-shadow: var(--shadow-s);
+	cursor: help;
+}
+
+.scribe-canvas-gap-dot {
+	width: var(--size-4-1);
+	height: var(--size-4-1);
+	border-radius: 50%;
+	background: var(--text-normal);
+}
+
+.scribe-canvas-card.is-linked {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: 1px;
+}
+
+.scribe-canvas-card.is-dragging {
+	/* transform is set inline by the drag handler (translate from resting spot) */
+	z-index: var(--layer-dragged, 100);
+	pointer-events: none;
+	cursor: grabbing;
+	box-shadow: var(--shadow-l);
+}
+
+/* Ghost card: a planned outline row whose note doesn't exist yet. Click to create it. */
+.scribe-canvas-card--planned {
+	border-style: dashed;
+	background: var(--background-secondary);
+	box-shadow: none;
+	opacity: 0.95;
+}
+
+.scribe-canvas-card--planned:hover {
+	opacity: 1;
+	border-color: var(--interactive-accent);
+	box-shadow: var(--shadow-s);
+}
+
+.scribe-canvas-card--planned .scribe-canvas-card-dot {
+	background: none;
+	border: 1px dashed var(--scribe-line-color);
+}
+
+.scribe-canvas-card-create {
+	margin-top: 4px;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-accent);
+	opacity: 0;
+}
+
+.scribe-canvas-card--planned:hover .scribe-canvas-card-create {
+	opacity: 1;
+}
+
+/* Outline Summary preview + "differs from the outline" marker on a real card. */
+.scribe-canvas-card-summary {
+	margin-top: 4px;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.scribe-canvas-card-mark {
+	flex: none;
+	color: var(--text-warning);
+	cursor: help;
+}
+
+.scribe-canvas-line.is-drop-target {
+	background: color-mix(in srgb, var(--scribe-line-color) 8%, transparent);
+	box-shadow: inset 0 0 0 2px var(--interactive-accent);
+}
+
+/* Highlights the whole column slot the dragged card will land in; only its
+   `left` offset is set inline. */
+.scribe-canvas-drop-bar {
+	position: absolute;
+	top: 6px;
+	bottom: 6px;
+	width: var(--scribe-col-width);
+	border-radius: var(--radius-s);
+	background: color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+	box-shadow: inset 0 0 0 2px var(--interactive-accent);
+	pointer-events: none;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- grouped with its
+   own base/variant rules (below) rather than with the ghost-card (--planned)
+   override above; specificity still resolves correctly regardless of source
+   order. */
+.scribe-canvas-card-dot {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	margin-top: 5px;
+	border-radius: 50%;
+	background: var(--scribe-line-color);
+}
+
+/* Scenes keep a lighter dot than chapters — an outline of the line colour
+   rather than a filled disc. */
+.scribe-canvas-card--scene .scribe-canvas-card-dot {
+	background: none;
+	box-shadow: inset 0 0 0 2px var(--scribe-line-color);
+}
+
+.scribe-canvas-card-body {
+	flex: 1;
+	min-width: 0;
+}
+
+/* Title text plus its ⚠ discrepancy mark, side by side — the mark must stay
+   outside the title's own line-clamp box below, or a title long enough to
+   fill both lines truncates the mark away with it. */
+.scribe-canvas-card-title-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 4px;
+}
+
+.scribe-canvas-card-title {
+	flex: 1;
+	min-width: 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+
+	/* Caps how tall a long free-text title (e.g. from an Outline "1 - The
+	   beginning" cell) can make the card — same treatment as the Summary below. */
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.scribe-canvas-card-context {
+	font-weight: 400;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	margin-top: 1px;
+}
+
+.scribe-canvas-card-date {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	margin-top: 4px;
+}
+
+.scribe-canvas-card-meta {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	margin-top: 4px;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.scribe-canvas-card-meta-icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+}
+
+.scribe-canvas-card-meta-icon .svg-icon {
+	width: 12px;
+	height: 12px;
+}
+
+.scribe-canvas-card-meta-text {
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Air between the synopsis and the people / places under it. */
+.scribe-canvas-card-summary + .scribe-canvas-card-date,
+.scribe-canvas-card-summary + .scribe-canvas-card-meta {
+	margin-top: var(--size-4-2);
+}
+
+.scribe-canvas-card-date + .scribe-canvas-card-meta,
+.scribe-canvas-card-meta + .scribe-canvas-card-meta {
+	margin-top: 2px;
+}
+
+.scribe-canvas-card-wordcount {
+	position: absolute;
+	right: var(--size-4-3);
+	bottom: var(--size-4-2);
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+}
+
+.scribe-canvas-unplaced {
+	border-top: 1px solid var(--background-modifier-border);
+	padding: var(--size-4-3);
+}
+
+.scribe-canvas-unplaced-label {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	margin-bottom: var(--size-4-2);
+}
+
+.scribe-canvas-unplaced-rail {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- grouped with the
+   rest of the "unplaced rail" section above rather than with the line-rail
+   card rules earlier in the file; specificity still resolves correctly
+   regardless of source order. */
+.scribe-canvas-unplaced-rail .scribe-canvas-card {
+	width: calc(var(--scribe-col-width, 220px) - 24px);
+}
+
+.scribe-canvas-unrecognized {
+	padding: var(--size-4-3);
+	font-size: var(--font-ui-small);
+}
+
+.scribe-canvas-unrecognized summary {
+	cursor: pointer;
+	color: var(--text-muted);
+}
+
+.scribe-canvas-unrecognized ul {
+	margin: var(--size-4-2) 0 0;
+	padding-left: var(--size-4-4);
+}
+
+/* Read-only Characters view: cards open their note on click but can't be dragged. */
+.scribe-canvas-view.is-readonly .scribe-canvas-card {
+	cursor: pointer;
+}
+
+.scribe-canvas-view.is-readonly .scribe-canvas-card--planned {
+	cursor: default;
+}
+
+.scribe-canvas-view.is-readonly .scribe-canvas-line-name {
+	cursor: default;
+}
+
+/* Characters view: the "No characters listed" strip stays one scrollable row so
+   it never takes space from the lines above it. */
+.scribe-canvas-view.is-readonly .scribe-canvas-unplaced {
+	flex: none;
+}
+
+.scribe-canvas-view.is-readonly .scribe-canvas-unplaced-rail {
+	flex-wrap: nowrap;
+	overflow-x: auto;
+	padding-bottom: var(--size-4-2);
+}
+
+.scribe-canvas-view.is-readonly .scribe-canvas-unplaced-rail .scribe-canvas-card {
+	flex: none;
+}
+
+/* ---- Outline file ---- */
+
+/* The Outline file asks (via `cssclasses` in its frontmatter) to ignore the
+   "readable line length" width, so its table can show every column. */
+.scribe-outline-wide {
+	--file-line-width: none;
+}
+
+/* ---- Plot matrix view (the Story Outline as a matrix) ---- */
+
+.scribe-plot-matrix-scroll {
+	padding: var(--size-4-3);
+}
+
+.scribe-plot-matrix-grid {
+	/* Synopsis and Comments, the two free-text columns, share one width. */
+	--scribe-plot-matrix-text-col: 300px;
+
+	display: grid;
+	grid-template-columns:
+		minmax(190px, 220px) minmax(150px, 170px) var(--scribe-plot-matrix-text-col)
+		repeat(2, 130px) minmax(150px, 170px) minmax(110px, 140px) var(--scribe-plot-matrix-text-col);
+	gap: var(--size-4-2);
+	width: max-content;
+	min-width: 100%;
+}
+
+/* No Comments column when the matrix is built from the notes. */
+.scribe-plot-matrix-grid.is-readonly {
+	grid-template-columns:
+		minmax(190px, 220px) minmax(150px, 170px) var(--scribe-plot-matrix-text-col)
+		repeat(2, 130px) minmax(150px, 170px) minmax(110px, 140px);
+}
+
+.scribe-plot-matrix-head-title {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-3);
+	color: var(--text-normal);
+}
+
+.scribe-plot-matrix-head-icon {
+	display: inline-flex;
+	flex: none;
+	color: var(--text-muted);
+}
+
+.scribe-plot-matrix-head-icon .svg-icon {
+	width: var(--icon-s);
+	height: var(--icon-s);
+}
+
+.scribe-plot-matrix-head-hint {
+	margin-top: var(--size-2-2);
+	padding-top: var(--size-2-2);
+	border-top: 1px solid var(--background-modifier-border);
+	font-weight: 400;
+	color: var(--text-faint);
+	line-height: 1.3;
+}
+
+.scribe-plot-matrix-head {
+	position: sticky;
+	top: calc(var(--size-4-3) * -1);
+	z-index: 2;
+	padding: var(--size-2-3) var(--size-4-2);
+	background: var(--background-secondary);
+	border-bottom: 1px solid var(--background-modifier-border);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	font-weight: 600;
+}
+
+/* An act's name runs across the whole row above its chapters. */
+.scribe-plot-matrix-act {
+	grid-column: 1 / -1;
+	margin-top: var(--size-4-2);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+/* A square: same card look as the Line view's cards. */
+.scribe-plot-matrix-act.is-subgroup {
+	margin-top: 0;
+	padding-left: var(--size-4-3);
+	font-weight: 500;
+	text-transform: none;
+}
+
+.scribe-plot-matrix-cell {
+	position: relative;
+	box-sizing: border-box;
+	min-height: 150px;
+	padding: var(--size-4-2) var(--size-4-3);
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	box-shadow: var(--shadow-s);
+	overflow: hidden;
+}
+
+.scribe-plot-matrix-cell.is-editable {
+	cursor: text;
+}
+
+.scribe-plot-matrix-cell.is-editable:hover {
+	border-color: var(--background-modifier-border-hover);
+	box-shadow: var(--shadow-l);
+}
+
+.scribe-plot-matrix-cell.is-editing {
+	border-color: var(--interactive-accent);
+}
+
+/* A row with no note yet — dashed, like a ghost card. */
+.scribe-plot-matrix-cell.is-planned {
+	border-style: dashed;
+	background: var(--background-secondary);
+	box-shadow: none;
+}
+
+.scribe-plot-matrix-unit {
+	border-left: 3px solid var(--scribe-line-color, var(--background-modifier-border));
+}
+
+.scribe-plot-matrix-unit.is-planned {
+	border-left-style: dashed;
+}
+
+.scribe-plot-matrix-unit-title-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 4px;
+}
+
+.scribe-plot-matrix-unit-title {
+	flex: 1;
+	min-width: 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.scribe-plot-matrix-unit-title.is-empty {
+	color: var(--text-faint);
+	font-weight: 400;
+}
+
+.scribe-plot-matrix-unit-title.is-link {
+	cursor: pointer;
+}
+
+.scribe-plot-matrix-unit-title.is-link:hover {
+	color: var(--text-accent);
+}
+
+.scribe-plot-matrix-unit-create {
+	display: inline-block;
+	margin-top: 4px;
+	color: var(--text-accent);
+	font-size: var(--font-ui-smaller);
+	cursor: pointer;
+}
+
+.scribe-plot-matrix-unit-edit {
+	position: absolute;
+	right: var(--size-2-2);
+	bottom: var(--size-2-2);
+	opacity: 0.5;
+}
+
+.scribe-plot-matrix-unit-edit:focus-visible,
+.scribe-plot-matrix-unit:hover .scribe-plot-matrix-unit-edit {
+	opacity: 1;
+}
+
+.scribe-plot-matrix-unit-field {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin-bottom: var(--size-2-3);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.scribe-plot-matrix-cell-mark {
+	margin-top: var(--size-2-2);
+}
+
+.scribe-plot-matrix-text {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.scribe-plot-matrix-line {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-3);
+}
+
+.scribe-plot-matrix-line.is-unknown {
+	color: var(--text-muted);
+}
+
+.scribe-plot-matrix-line-dot {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--scribe-line-color);
+}
+
+.scribe-plot-matrix-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-2-2);
+}
+
+.scribe-plot-matrix-chip {
+	padding: 1px var(--size-4-2);
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-l);
+	font-size: var(--font-ui-smaller);
+}
+
+.scribe-plot-matrix-input {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+textarea.scribe-plot-matrix-input {
+	min-height: 80px;
+	resize: vertical;
+}
+
+.scribe-plot-matrix-add {
+	padding: var(--size-4-3);
+}

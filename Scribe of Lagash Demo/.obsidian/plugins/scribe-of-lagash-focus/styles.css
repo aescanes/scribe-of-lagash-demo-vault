@@ -1,0 +1,562 @@
+/* ---- Plugin brand accent ---- */
+
+/* The series' magenta accent, as overridable CSS custom properties. These are
+   set only here in CSS (never from JavaScript) and used only on the plugin's
+   own elements — no core Obsidian color is overridden. A theme or user snippet
+   can restyle the plugin by redefining these. Dark theme lightens them so they
+   stay legible on a dark background. */
+body {
+	--scribe-accent: #81096b;
+	--scribe-accent-soft: #b851a5;
+}
+
+.theme-dark {
+	--scribe-accent: #b851a5;
+	--scribe-accent-soft: #d9a3cc;
+}
+
+/* ---- Ribbon icon ---- */
+
+.scribe-ribbon-icon,
+.scribe-ribbon-icon:hover {
+	color: var(--scribe-accent);
+}
+
+/* ---- Focus view: hiding the interface ----
+   While focus mode is on, <body> carries `scribe-focus-active`, a
+   `scribe-focus-mode-<id>` class, one class per hide characteristic (see
+   `focusBodyClasses`), and the appearance classes below. Hiding is done in
+   CSS rather than by collapsing the workspace splits, so there is nothing to
+   restore and a disabled plugin can never leave the layout altered.
+   These selectors rely on Obsidian's own class names, which are not a stable
+   API — check them after an Obsidian update. */
+
+.scribe-focus-hide-sidebars .workspace-ribbon,
+.scribe-focus-hide-sidebars .workspace-split.mod-left-split,
+.scribe-focus-hide-sidebars .workspace-split.mod-right-split,
+.scribe-focus-hide-status-bar .status-bar {
+	display: none;
+}
+
+/* Tabs: the window title bar, the tab strip and view header, and every pane
+   but the active one, so only the current note is left. */
+.scribe-focus-hide-tabs .titlebar,
+.scribe-focus-hide-tabs .mod-root .workspace-tab-header-container,
+.scribe-focus-hide-tabs .mod-root .view-header,
+.scribe-focus-hide-tabs .mod-root .workspace-leaf-resize-handle,
+.scribe-focus-hide-tabs .mod-root .workspace-tabs:not(.mod-active) {
+	display: none;
+}
+
+/* ---- Focus view: fonts ----
+   System font stacks only; nothing is bundled. */
+
+.scribe-focus-font-georgia {
+	--scribe-focus-font-family: "Georgia", "Times New Roman", serif;
+}
+
+.scribe-focus-font-garamond {
+	--scribe-focus-font-family: "Garamond", "EB Garamond", "Times New Roman", serif;
+}
+
+.scribe-focus-font-baskerville {
+	--scribe-focus-font-family: "Baskerville", "Baskerville Old Face", "Libre Baskerville", "Georgia", serif;
+}
+
+.scribe-focus-font-palatino {
+	--scribe-focus-font-family: "Palatino", "Palatino Linotype", "Book Antiqua", "URW Palladio L", serif;
+}
+
+.scribe-focus-font-times-new-roman {
+	--scribe-focus-font-family: "Times New Roman", "Times", serif;
+}
+
+.scribe-focus-font-courier-new {
+	--scribe-focus-font-family: "Courier New", "Courier", monospace;
+}
+
+.scribe-focus-font-helvetica {
+	--scribe-focus-font-family: "Helvetica", "Arial", sans-serif;
+}
+
+/* ---- Focus view: themes ----
+   A theme is a background and a text color. They are the plugin's own
+   variables, defined only here, so no Obsidian core color is overridden. Each
+   is also used by the dock's swatch of the same name. */
+
+.scribe-focus-theme-paper {
+	--scribe-focus-bg: #fbf8f1;
+	--scribe-focus-fg: #2b2b2b;
+	--scribe-focus-accent: var(--scribe-accent);
+}
+
+.scribe-focus-theme-sepia {
+	--scribe-focus-bg: #f4ecd8;
+	--scribe-focus-fg: #5b4636;
+	--scribe-focus-accent: var(--scribe-accent);
+}
+
+.scribe-focus-theme-dark {
+	--scribe-focus-bg: #1e1e1e;
+	--scribe-focus-fg: #d4d4d4;
+	--scribe-focus-accent: var(--scribe-accent-soft);
+}
+
+.scribe-focus-theme-night {
+	--scribe-focus-bg: #14161a;
+	--scribe-focus-fg: #9aa0a6;
+	--scribe-focus-accent: var(--scribe-accent-soft);
+}
+
+/* ---- Focus view: applying the appearance to the note ----
+   Only the editor and reading view of the open note, and only the body text
+   and the note title. Code keeps Obsidian's own monospace font; headings and
+   links keep their own colors. */
+
+.scribe-focus-active .mod-root,
+.scribe-focus-active .mod-root .view-content,
+.scribe-focus-active .markdown-source-view.mod-cm6 .cm-editor,
+.scribe-focus-active .markdown-preview-view {
+	background-color: var(--scribe-focus-bg);
+}
+
+.scribe-focus-active .markdown-source-view.mod-cm6 .cm-content,
+.scribe-focus-active .markdown-preview-view,
+.scribe-focus-active .inline-title {
+	color: var(--scribe-focus-fg);
+	font-family: var(--scribe-focus-font-family);
+}
+
+.scribe-focus-active .markdown-source-view.mod-cm6 .cm-content,
+.scribe-focus-active .markdown-preview-view {
+	font-size: var(--scribe-focus-font-size);
+}
+
+.scribe-focus-active .markdown-source-view.mod-cm6 .cm-cursor {
+	border-left-color: var(--scribe-focus-fg);
+}
+
+/* ---- Focus dock ---- */
+
+/* The invisible strip along the whole bottom edge that brings the dock back. */
+.scribe-focus-dock-zone {
+	position: fixed;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	height: var(--size-4-12);
+	z-index: var(--layer-popover);
+}
+
+/* The dock takes its colors from the active focus theme, so it reads as part
+   of the page. Outside focus mode no theme class is on <body> and the
+   fallbacks are Obsidian's own colors; the dock only exists in focus mode. */
+.scribe-focus-dock,
+.scribe-focus-info {
+	--dock-surface: color-mix(in srgb, var(--scribe-focus-bg, var(--background-secondary)) 88%, #fff);
+	--dock-text: var(--scribe-focus-fg, var(--text-normal));
+	--dock-muted: color-mix(in srgb, var(--dock-text) 62%, transparent);
+	--dock-border: color-mix(in srgb, var(--dock-text) 14%, transparent);
+	--dock-hover: color-mix(in srgb, var(--dock-text) 9%, transparent);
+	--dock-accent: var(--scribe-focus-accent, var(--scribe-accent));
+	--dock-selected: color-mix(in srgb, var(--dock-accent) 16%, transparent);
+}
+
+.scribe-focus-dock {
+	position: fixed;
+	bottom: var(--size-4-4);
+	left: 50%;
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	width: min(64rem, calc(100vw - var(--size-4-8)));
+	padding: var(--size-4-2) var(--size-4-3);
+	background-color: var(--dock-surface);
+	color: var(--dock-text);
+	border: 1px solid var(--dock-border);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--shadow-l);
+	z-index: var(--layer-popover);
+
+	/* Hidden: pushed below the window and unclickable, so the zone gets the pointer. */
+	opacity: 0;
+	pointer-events: none;
+	transform: translate(-50%, calc(100% + var(--size-4-8)));
+	transition:
+		transform 0.25s ease,
+		opacity 0.25s ease;
+}
+
+.scribe-focus-dock.is-visible {
+	opacity: 1;
+	pointer-events: auto;
+	transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.scribe-focus-dock {
+		transition: none;
+	}
+}
+
+.scribe-focus-dock-divider {
+	flex: none;
+	width: 1px;
+	height: var(--size-4-5);
+	background-color: var(--dock-border);
+}
+
+.scribe-focus-dock-group {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-1);
+}
+
+/* ---- Dock: buttons and triggers ---- */
+
+.scribe-focus-dock button.scribe-focus-dock-trigger,
+.scribe-focus-dock button.scribe-focus-dock-size,
+.scribe-focus-dock button.scribe-focus-dock-toggle,
+.scribe-focus-dock button.scribe-focus-dock-item {
+	display: flex;
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: var(--radius-m);
+	box-shadow: none;
+	color: var(--dock-text);
+	cursor: pointer;
+	font-size: var(--font-ui-medium);
+}
+
+.scribe-focus-dock button.scribe-focus-dock-trigger {
+	gap: var(--size-4-2);
+	width: 100%;
+	height: var(--size-4-8);
+	padding: 0 var(--size-4-2);
+}
+
+.scribe-focus-dock button.scribe-focus-dock-size {
+	justify-content: center;
+	height: var(--size-4-8);
+	min-width: var(--size-4-8);
+	padding: 0 var(--size-4-2);
+	font-size: var(--font-ui-medium);
+}
+
+.scribe-focus-dock button.scribe-focus-dock-size:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.scribe-focus-dock-toggle {
+	flex: none;
+	gap: var(--size-4-2);
+	height: var(--size-4-8);
+	padding: 0 var(--size-4-3);
+}
+
+.scribe-focus-dock-toggle-state {
+	color: var(--dock-muted);
+}
+
+.scribe-focus-dock button.scribe-focus-dock-toggle.is-on {
+	background-color: var(--dock-selected);
+	color: var(--dock-accent);
+}
+
+.scribe-focus-dock-toggle.is-on .scribe-focus-dock-toggle-state {
+	color: inherit;
+}
+
+.scribe-focus-dock-size sup {
+	margin-left: 1px;
+	font-size: var(--font-ui-smaller);
+}
+
+.scribe-focus-dock-value {
+	flex: 1;
+	text-align: left;
+	white-space: nowrap;
+}
+
+.scribe-focus-dock-chevron {
+	display: flex;
+	color: var(--dock-muted);
+}
+
+.scribe-focus-dock-chevron .svg-icon {
+	width: var(--size-4-3);
+	height: var(--size-4-3);
+}
+
+.scribe-focus-dock-lead {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--size-4-6);
+}
+
+.scribe-focus-dock-font {
+	font-family: var(--scribe-focus-font-family);
+}
+
+.scribe-focus-dock-swatch {
+	width: var(--size-4-5);
+	min-width: var(--size-4-5);
+	height: var(--size-4-5);
+	border-radius: 50%;
+	background-color: var(--scribe-focus-bg);
+	border: 1px solid var(--dock-border);
+}
+
+/* ---- Dock: dropdown menus ---- */
+
+.scribe-focus-dock-menu {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+}
+
+.scribe-focus-dock-popover {
+	position: absolute;
+	z-index: 1;
+	bottom: calc(100% + var(--size-4-4));
+	left: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-2-1);
+	min-width: 20rem;
+	padding: var(--size-4-2);
+	background-color: var(--dock-surface);
+	border: 1px solid var(--dock-border);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--shadow-l);
+}
+
+.scribe-focus-dock-popover-heading {
+	padding: var(--size-4-1) var(--size-4-2) var(--size-4-2);
+	color: var(--dock-muted);
+	font-size: var(--font-ui-small);
+}
+
+.scribe-focus-dock button.scribe-focus-dock-item {
+	gap: var(--size-4-3);
+	width: 100%;
+	height: auto;
+	padding: var(--size-4-2);
+	text-align: left;
+}
+
+.scribe-focus-dock button.scribe-focus-dock-trigger:hover,
+.scribe-focus-dock button.scribe-focus-dock-trigger[aria-expanded="true"],
+.scribe-focus-dock button.scribe-focus-dock-size:hover:not(:disabled),
+.scribe-focus-dock button.scribe-focus-dock-toggle:hover,
+.scribe-focus-dock button.scribe-focus-dock-item:hover,
+.scribe-focus-dock button.scribe-focus-dock-item:focus-visible {
+	background-color: var(--dock-hover);
+}
+
+.scribe-focus-dock button.scribe-focus-dock-item.is-selected {
+	background-color: var(--dock-selected);
+}
+
+.scribe-focus-dock-item-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+}
+
+.scribe-focus-dock-item-name {
+	font-size: var(--font-ui-medium);
+}
+
+.scribe-focus-dock-item-desc {
+	color: var(--dock-muted);
+	font-size: var(--font-ui-small);
+}
+
+.scribe-focus-dock-check {
+	display: none;
+	color: var(--dock-accent);
+}
+
+.scribe-focus-dock-item.is-selected .scribe-focus-dock-check {
+	display: flex;
+}
+
+/* ---- Focus modes: dimming and typewriter scrolling ----
+   The editor extension in focusEditor.ts marks everything outside the current
+   paragraph or sentence; the stylesheet decides how dim "dimmed" is. */
+
+.scribe-focus-active .scribe-focus-dimmed {
+	opacity: 0.28;
+	transition: opacity 0.2s ease;
+}
+
+/* Typewriter mode only (Deep work centers the text too, but has neither the box
+   nor this title rule): the note title goes (it would sit a screen above the text, past
+   the padding below), and a box marks the middle of the window where the
+   cursor's row always is. The box is transparent; its huge shadow veils the
+   rest of the page, so text outside it is dimmed as it scrolls past. */
+.scribe-focus-mode-typewriter .inline-title {
+	display: none;
+}
+
+/* Room above and below the text, so the first and last lines can reach the middle. */
+.scribe-focus-typewriter .markdown-source-view.mod-cm6 .cm-content {
+	padding-top: 50vh;
+	padding-bottom: 50vh;
+}
+
+.scribe-focus-mode-typewriter::after {
+	content: "";
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	width: min(calc((var(--file-line-width) + var(--size-4-8)) * 1.5), calc(100vw - var(--size-4-8)));
+	height: calc(var(--scribe-focus-font-size) * 4.8);
+	transform: translate(-50%, -50%);
+	border: 1px solid color-mix(in srgb, var(--scribe-focus-accent) 55%, transparent);
+	border-radius: var(--radius-m);
+	box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--scribe-focus-bg) 72%, transparent);
+	pointer-events: none;
+	z-index: var(--layer-cover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.scribe-focus-active .scribe-focus-dimmed {
+		transition: none;
+	}
+}
+
+/* ---- Dock: keyboard shortcuts panel ----
+   Centered over the window with large lettering, so it can be read at a glance. */
+
+.scribe-focus-info {
+	position: fixed;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: color-mix(in srgb, var(--scribe-focus-bg, var(--background-primary)) 70%, transparent);
+	z-index: var(--layer-popover);
+}
+
+.scribe-focus-info-card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-5);
+	padding: var(--size-4-8) var(--size-4-10);
+	background-color: var(--dock-surface);
+	color: var(--dock-text);
+	border: 1px solid var(--dock-border);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--shadow-l);
+}
+
+.scribe-focus-info-title {
+	color: var(--dock-muted);
+	font-size: var(--font-ui-large);
+	text-align: center;
+}
+
+.scribe-focus-info-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--size-4-12);
+	font-size: var(--font-ui-larger);
+}
+
+.scribe-focus-info-keys {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+
+.scribe-focus-info-keys kbd {
+	min-width: var(--size-4-12);
+	padding: var(--size-4-2) var(--size-4-4);
+	background-color: var(--dock-hover);
+	border: 1px solid var(--dock-border);
+	border-radius: var(--radius-m);
+	color: var(--dock-text);
+	font-family: var(--font-interface);
+	font-size: var(--font-ui-larger);
+	font-weight: var(--font-semibold);
+	text-align: center;
+}
+
+.scribe-focus-info-plus {
+	color: var(--dock-muted);
+}
+
+/* The miniature dock: a small, non-interactive copy with numbered parts. */
+
+.scribe-focus-info-mini {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-3);
+	padding: var(--size-4-3) var(--size-4-4);
+	border: 1px solid var(--dock-border);
+	border-radius: var(--radius-xl);
+	font-size: var(--font-ui-small);
+}
+
+.scribe-focus-info-mini-item {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	padding: var(--size-4-2);
+	white-space: nowrap;
+}
+
+.scribe-focus-info-badge {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: var(--size-4-5);
+	height: var(--size-4-5);
+	border-radius: 50%;
+	background-color: var(--dock-selected);
+	color: var(--dock-accent);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-semibold);
+}
+
+.scribe-focus-info-list {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0 var(--size-4-8);
+}
+
+/* Two columns meeting at the middle of the miniature: the first block ends
+   there (its longest row sets the edge), the second starts there. */
+.scribe-focus-info-column {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+}
+
+.scribe-focus-info-column:first-child {
+	justify-self: end;
+}
+
+.scribe-focus-info-column:last-child {
+	justify-self: start;
+}
+
+.scribe-focus-info-list-row {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-3);
+	font-size: var(--font-ui-medium);
+}
+
+.scribe-focus-info-alternative {
+	font-size: var(--font-ui-medium);
+}

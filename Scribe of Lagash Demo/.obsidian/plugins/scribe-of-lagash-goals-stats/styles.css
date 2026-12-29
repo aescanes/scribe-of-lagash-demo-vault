@@ -1,0 +1,912 @@
+/* ---- Plugin brand accent ---- */
+
+/* The plugin's magenta accent, as overridable CSS custom properties. These are
+   set only here in CSS (never from JavaScript) and used only on the plugin's
+   own elements — no core Obsidian color is overridden. A theme or user snippet
+   can restyle the plugin by redefining these. Dark theme lightens them so they
+   stay legible on a dark background. */
+body {
+	--scribe-accent: #81096b;
+	--scribe-accent-soft: #b851a5;
+	--scribe-popup-bg: #f6f6f6;
+}
+
+.theme-dark {
+	--scribe-accent: #b851a5;
+	--scribe-accent-soft: #d9a3cc;
+	--scribe-popup-bg: #282828;
+}
+
+/* ---- Ribbon icon ---- */
+
+.scribe-ribbon-icon,
+.scribe-ribbon-icon:hover {
+	color: var(--scribe-accent);
+}
+
+/* ---- View tab-header icon ----
+   Obsidian renders each view's own tab-header icon (shown when the view is
+   open, in the sidebar's tab strip or the main tab bar) itself, separately
+   from the ribbon button above — it never picks up .scribe-ribbon-icon, so
+   without this it stays the theme's plain icon color while the ribbon is
+   branded. Obsidian tags the tab header with the view's type via `data-type`,
+   so this is scoped to only this plugin's own views. */
+.workspace-tab-header[data-type="scribe-goal-widget"] svg,
+.workspace-tab-header[data-type="scribe-goals-stats-tab"] svg {
+	color: var(--scribe-accent);
+}
+
+/* ---- Daily-goal celebration: status bar item ---- */
+
+.scribe-goal-status-bar {
+	color: var(--scribe-accent);
+	font-weight: var(--font-weight-bold);
+}
+
+.scribe-goal-status-bar.mod-hidden {
+	display: none;
+}
+
+/* ---- Daily-goal celebration: confetti canvas ---- */
+
+.scribe-confetti-canvas {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+
+	/* High enough to sit above the app's own UI without needing to compete
+	   with a specific Obsidian layer token — this is a one-off decorative
+	   overlay, not real interface chrome. */
+	z-index: 9999;
+}
+
+/* ---- Settings: excluded notes/folders ---- */
+
+.scribe-excluded-paths {
+	width: 100%;
+	font-family: var(--font-monospace);
+	resize: vertical;
+}
+
+/* ---- File explorer: word/character count badge ---- */
+
+.scribe-explorer-count {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-4-1);
+	flex-shrink: 0;
+	font-size: var(--font-ui-small);
+	font-variant-numeric: tabular-nums;
+	padding: 1px var(--size-4-1);
+	background-color: color-mix(in srgb, var(--scribe-accent) 14%, transparent);
+	border-radius: var(--radius-s);
+	margin-left: auto;
+}
+
+/* Count-badge icon — folder or note, marking which kind of row it's on. Sized
+   down and colored via currentColor so it always matches the badge's text. */
+.scribe-explorer-count-icon {
+	display: inline-flex;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- unrelated to the
+   tab-header icon rule above; no element can match both selectors. */
+.scribe-explorer-count-icon svg {
+	width: var(--icon-xs);
+	height: var(--icon-xs);
+}
+
+/* A note's own count: sits just after the name, softer so the name stays dominant. */
+.scribe-explorer-count.mod-note {
+	color: var(--scribe-accent-soft);
+}
+
+/* A folder's rolled-up total: pushed to the right edge of the row as a small
+   pill, so it reads as a stronger, more "total"-like figure than a note's. */
+.scribe-explorer-count.mod-folder {
+	color: var(--scribe-accent);
+}
+
+.tree-item-self:hover .scribe-explorer-count,
+.tree-item-self.is-active .scribe-explorer-count {
+	color: var(--text-normal);
+}
+
+/* ---- Sidebar / tab view container ----
+   Shared by every view this plugin adds (the right-sidebar goal widget, the
+   main-area Goals and Stats tab, …), not tied to any one of them. */
+
+.scribe-goals-view {
+	padding: var(--size-4-4);
+	height: 100%;
+	overflow: auto;
+}
+
+.scribe-goal-card-title {
+	align-self: flex-start;
+	margin-bottom: var(--size-4-2);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.scribe-stats-placeholder {
+	color: var(--text-muted);
+}
+
+/* ---- Goal widget: card ---- */
+
+.scribe-goal-card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background: var(--background-primary);
+	padding: var(--size-4-3) var(--size-4-3) var(--size-4-4);
+	margin-bottom: var(--size-4-3);
+}
+
+/* ---- Goal widget: today ring ----
+   Uses the plugin's brand accent, same as the file-explorer badges and ribbon
+   icon, so the whole plugin reads as one identity: a pale filled disc with a
+   progress arc drawn over it, becoming a full glowing ring once the goal is
+   reached. */
+
+.scribe-goal-ring-wrap {
+	position: relative;
+	width: 100%;
+	max-width: 10rem;
+	aspect-ratio: 1;
+}
+
+/* A tiny ring inline beside a number (the Story Stats goal cell). */
+.scribe-goal-ring-wrap.mod-compact {
+	display: inline-block;
+	width: 1.6em;
+	max-width: none;
+	vertical-align: middle;
+}
+
+.scribe-goal-ring {
+	width: 100%;
+	height: 100%;
+
+	/* Start the fill at 12 o'clock instead of SVG's default 3 o'clock. */
+	transform: rotate(-90deg);
+}
+
+.scribe-goal-ring-track {
+	fill: color-mix(in srgb, var(--scribe-accent) 12%, var(--background-primary));
+	stroke: none;
+}
+
+.scribe-goal-ring-fill {
+	fill: none;
+	stroke: var(--scribe-accent);
+
+	/* Matches ARC_STROKE_WIDTH in goalWidgetView.ts — the arc's radius is
+	   computed from this so it sits flush on the disc's rim; keep them in sync. */
+	stroke-width: 10;
+	stroke-linecap: round;
+	transition: stroke-dashoffset 0.3s ease;
+}
+
+/* Goal reached: a fuller ring with a soft glow, instead of a thin partial arc. */
+.scribe-goal-ring-wrap.mod-reached .scribe-goal-ring-fill {
+	filter: drop-shadow(0 0 6px color-mix(in oklch, var(--scribe-accent), transparent 55%));
+}
+
+.scribe-goal-ring-center {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	text-align: center;
+}
+
+.scribe-goal-ring-label {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.scribe-goal-ring-wrap.mod-reached .scribe-goal-ring-label {
+	color: var(--text-normal);
+	font-weight: var(--font-weight-bold);
+}
+
+.scribe-goal-ring-value {
+	font-size: var(--font-ui-larger);
+	font-weight: var(--font-weight-bold);
+	font-variant-numeric: tabular-nums;
+}
+
+.scribe-goal-ring-unit {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.scribe-goal-ring-caption {
+	margin-top: var(--size-4-2);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	text-align: center;
+}
+
+/* ---- Goal widget: writing-session controls ----
+   Below the session's own ring (the ring itself reuses .scribe-goal-ring-*
+   above, unrelated to the daily goal or any calendar day). */
+
+.scribe-session-controls {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--size-4-2);
+	width: 100%;
+	margin-top: var(--size-4-2);
+}
+
+.scribe-session-presets {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--size-4-2);
+}
+
+/* Play/pause acts on whatever session is already running/paused; the custom
+   input starts a new one — kept in the same row since they're both "control
+   the timer right now" actions, just for different situations. */
+
+/* The custom-length input and the play/pause button that starts it — one
+   row, above the presets and below the ring. */
+.scribe-session-custom {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--size-4-2);
+}
+
+.scribe-session-custom-input {
+	width: 4.5rem;
+
+	/* Obsidian's default number-input width is wider than this small card
+	   comfortably fits alongside the play/pause and reset buttons. */
+	text-align: center;
+}
+
+.scribe-session-reset:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+/* ---- Goal widget: week/month summary ---- */
+
+.scribe-goal-summary {
+	flex-direction: row;
+	justify-content: space-around;
+}
+
+.scribe-goal-summary-item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+}
+
+.scribe-goal-summary-value {
+	font-size: var(--font-ui-larger);
+	font-weight: var(--font-weight-bold);
+	font-variant-numeric: tabular-nums;
+}
+
+.scribe-goal-summary-label {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.scribe-goal-summary-divider {
+	align-self: stretch;
+	width: 1px;
+	background-color: var(--background-modifier-border);
+}
+
+/* ---- Goal widget: month calendar ---- */
+
+.scribe-goal-calendar-nav {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	margin-bottom: var(--size-4-2);
+}
+
+.scribe-goal-calendar-title {
+	overflow: hidden;
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-weight-bold);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.scribe-goal-calendar-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 1px;
+	width: 100%;
+	max-width: 11rem;
+	margin: 0 auto;
+	text-align: center;
+}
+
+.scribe-goal-calendar-weekday {
+	padding-block: 2px;
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+}
+
+.scribe-goal-calendar-day {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 1;
+	border-radius: var(--radius-s);
+	color: var(--text-normal);
+	font-size: var(--font-ui-smaller);
+	font-variant-numeric: tabular-nums;
+}
+
+.scribe-goal-calendar-day.mod-out-of-month {
+	color: var(--text-faint);
+}
+
+/* A full ring around the cell (not just a bottom underline), so "today" reads
+   as one shape with the met/partial cells rather than a different mark. */
+.scribe-goal-calendar-day.mod-today {
+	box-shadow: inset 0 0 0 2px var(--interactive-accent);
+	color: var(--interactive-accent);
+	font-weight: var(--font-weight-bold);
+}
+
+/* "none" (nothing written) is deliberately unfilled — the base rule above sets
+   no background-color, so it just shows the plain text on the page background. */
+
+/* Fell short of the goal: the softer accent — a lighter mark than a met day. */
+.scribe-goal-calendar-day.mod-partial {
+	background-color: var(--scribe-accent-soft);
+	color: var(--text-on-accent);
+}
+
+/* Met the goal: the stronger accent — a bolder mark than a partial day. */
+.scribe-goal-calendar-day.mod-met {
+	background-color: var(--scribe-accent);
+	color: var(--text-on-accent);
+}
+
+/* A day with data, in a calendar that supports clicking a day to see its total. */
+.scribe-goal-calendar-day.mod-clickable {
+	cursor: pointer;
+}
+
+.scribe-goal-calendar-day.mod-clickable:hover {
+	box-shadow: inset 0 0 0 2px var(--text-on-accent);
+}
+
+/* ---- Goals and Stats tab ---- */
+
+.scribe-stats-section-title {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	margin-block: 0 var(--size-4-4);
+}
+
+.scribe-stats-section-icon {
+	display: inline-flex;
+	color: var(--scribe-accent);
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- unrelated to the
+   tab-header icon rule near the top; no element can match both selectors. */
+.scribe-stats-section-icon svg {
+	width: var(--icon-m);
+	height: var(--icon-m);
+}
+
+/* Separates the two top-level sections; margin does the rest of the spacing
+   the old heading-only gap used to (see the divider rule below). */
+.scribe-stats-divider {
+	margin: var(--size-4-6) 0;
+	border: none;
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+/* The two cards of the "Writing goal history" section, side by side: totals
+   on the left, the calendar on the right. Wraps to stacked when the pane is
+   too narrow for both (a small window, or the tab pinned in a sidebar). */
+.scribe-goal-history-columns {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: flex-start;
+	gap: var(--size-4-4);
+}
+
+/* Plain (no circle, no background) value+label stats, inside their own
+   bordered card, grouped into rows — simpler than the ring/summary look, and
+   meant to grow: a future stat just joins an existing row or starts a new
+   one, without any of this needing to change. */
+.scribe-stat-row {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+}
+
+.scribe-stat-plain {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	padding: 0 var(--size-4-4);
+	text-align: center;
+}
+
+/* A thin rule between adjacent stats in the same row, not around each one. */
+.scribe-stat-plain:not(:first-child) {
+	border-left: 1px solid var(--background-modifier-border);
+}
+
+.scribe-stat-plain-value {
+	font-size: var(--font-ui-larger);
+	font-weight: var(--font-weight-bold);
+	font-variant-numeric: tabular-nums;
+}
+
+.scribe-stat-plain-label {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+/* The "(N per day)" line under a multi-day window's total — not shown for a
+   single day (Today, or a clicked calendar day), which has no average to give. */
+.scribe-stat-plain-average {
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+}
+
+/* Separates one row of stats from the next, inside the same card. Its
+   container centers children by their own content width (`align-items:
+   center`), which would otherwise size an empty <hr> down to nothing —
+   `align-self: stretch` opts this one child back into filling the full width. */
+.scribe-stat-row-divider {
+	align-self: stretch;
+	margin: var(--size-4-3) 0;
+	border: none;
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+/* Fixed width so the calendar card's footprint never changes with the month
+   name or with the side panel's content — the calendar (11rem) plus the side
+   panel (6.5rem) plus the gap between them plus the card's own padding. */
+.scribe-goal-card.mod-calendar {
+	width: 20.5rem;
+}
+
+/* Calendar (left) and its side panel (right), top-aligned with each other. */
+.scribe-goal-calendar-columns {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--size-4-3);
+	width: 100%;
+}
+
+/* The plain wrapper around the calendar's nav+grid: without an explicit width
+   of its own, it sizes to whatever its content needs — and a longer month
+   name's nav row could need more than the grid's 11rem, widening this wrapper
+   (and visibly, the card) for that month only. Pinning it to the grid's own
+   width closes that off; a month name too long to fit just ellipses instead
+   of resizing anything. */
+.scribe-goal-calendar-block {
+	width: 11rem;
+}
+
+/* Today's total (always shown) and, below it, a clicked day's total. Fixed
+   width so a longer value in either slot never shifts the calendar beside it. */
+.scribe-goal-calendar-side {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--size-4-3);
+	width: 6.5rem;
+}
+
+/* Side-panel stats don't need the horizontal padding/dividers .scribe-stat-plain
+   is normally given for sitting in a .scribe-stat-row alongside others. */
+.scribe-goal-calendar-side .scribe-stat-plain {
+	padding: 0;
+}
+
+/* Today's total and the clicked-day total each sit in their own small
+   rounded-corner box, echoing the main card's own border/radius language at a
+   smaller scale rather than floating as bare text. Both share a fixed
+   min-height so the two stay the same size whether or not a day is
+   selected — selecting/deselecting a day never resizes either box or shifts
+   "Today" to meet it. */
+.scribe-goal-calendar-side-box {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	width: 100%;
+	min-height: 4rem;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	padding: var(--size-4-2) var(--size-4-1);
+}
+
+/* The day-detail box before any day (other than today) has been clicked —
+   its reserved space (and thus the layout) stays exactly as it would once
+   filled in, but the box itself, border included, is invisible until then. */
+.scribe-goal-calendar-side-box.mod-empty {
+	visibility: hidden;
+}
+
+/* The tab has room to breathe that the sidebar widget doesn't — a bit more
+   space between the day-number cells than the widget's tighter packing. */
+.scribe-goal-card.mod-calendar .scribe-goal-calendar-grid {
+	gap: var(--size-4-1);
+}
+
+/* Expanded calendar: the card grows to the pane and the side panel stays beside
+   the twelve month grids. The expand button sits at the right end of the nav. */
+.scribe-goal-card.mod-calendar.mod-expanded {
+	width: 100%;
+}
+
+.scribe-goal-card.mod-expanded .scribe-goal-calendar-block {
+	flex: 1;
+	width: auto;
+	min-width: 0;
+}
+
+/* Bottom-right corner of the calendar card, in the plugin's brand accent. In
+   the month view that corner is free (the side panel is shorter than the
+   grid), so the card keeps its normal size; only the year view, whose grids
+   reach the corner, reserves extra bottom padding. */
+.scribe-goal-card.mod-calendar {
+	position: relative;
+}
+
+.scribe-goal-card.mod-calendar.mod-expanded {
+	padding-bottom: var(--size-4-10);
+}
+
+.scribe-goal-calendar-expand {
+	position: absolute;
+	right: var(--size-4-2);
+	bottom: var(--size-4-2);
+	color: var(--scribe-accent);
+}
+
+.scribe-goal-calendar-expand:hover {
+	color: var(--scribe-accent);
+}
+
+.scribe-goal-calendar-year {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+	gap: var(--size-4-4);
+}
+
+.scribe-goal-calendar-year-month-title {
+	margin-bottom: var(--size-4-1);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-weight-bold);
+	text-align: center;
+}
+
+/* Filler days from the neighboring months are already shown in their own
+   month's grid; blank them so a day never appears twice in the year. */
+.scribe-goal-calendar-year .scribe-goal-calendar-day.mod-out-of-month {
+	visibility: hidden;
+}
+
+/* ---- Story stats table ---- */
+
+.scribe-stats-table-wrapper {
+	overflow-x: auto;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background: var(--background-primary);
+	margin-bottom: var(--size-4-3);
+}
+
+.scribe-stats-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--font-ui-small);
+}
+
+.scribe-stats-table th,
+.scribe-stats-table td {
+	padding: var(--size-4-1) var(--size-4-3);
+	text-align: left;
+	white-space: nowrap;
+}
+
+.scribe-stats-table th {
+	color: var(--text-muted);
+	font-weight: var(--font-weight-medium);
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.scribe-stats-table .scribe-stats-num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Holds only a ring, hugging the Goal number before it. */
+.scribe-stats-table td.scribe-stats-ring-cell,
+.scribe-stats-table th.scribe-stats-ring-cell {
+	padding: 0;
+	width: 1px;
+
+	/* The ring is taller than a text line; zeroing this cell's own height lets
+	   the other cells set the row height, so rows with and without a ring match. */
+	line-height: 0;
+}
+
+.scribe-stats-folder-row {
+	background: var(--background-secondary);
+	font-weight: var(--font-weight-medium);
+}
+
+.scribe-stats-folder-row.mod-clickable {
+	cursor: pointer;
+}
+
+.scribe-stats-folder-toggle,
+.scribe-stats-folder-icon {
+	--icon-size: var(--icon-s);
+
+	display: inline-flex;
+	vertical-align: middle;
+	margin-right: var(--size-2-2);
+	color: var(--scribe-accent);
+}
+
+.scribe-stats-table td.mod-indented {
+	padding-left: var(--size-4-8);
+}
+
+.scribe-stats-note-link {
+	display: inline-block;
+	max-width: 28ch;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	vertical-align: bottom;
+	color: var(--text-normal);
+	cursor: pointer;
+	text-decoration: none;
+}
+
+.scribe-stats-note-link:hover {
+	color: var(--scribe-accent);
+	text-decoration: underline;
+}
+
+.scribe-stats-total-row td {
+	border-top: 1px solid var(--background-modifier-border);
+	font-weight: var(--font-weight-bold);
+}
+
+/* The name column takes all the spare width, so the stat columns hug the
+   right edge with an even gap between them. */
+.scribe-stats-table th:first-child,
+.scribe-stats-table td:first-child {
+	width: 100%;
+}
+
+/* Highlight the whole hovered row (cells are transparent, so the row's own background shows). */
+.scribe-stats-table tbody tr:not(.scribe-stats-total-row):hover {
+	background: var(--background-modifier-hover);
+}
+
+.scribe-stats-table .scribe-stats-ring-cell + td,
+.scribe-stats-table .scribe-stats-ring-cell + th {
+	padding-left: var(--size-4-2);
+}
+
+/* ---- Note stats popup and header icon ---- */
+
+.scribe-note-stats-header-action {
+	cursor: pointer;
+	color: var(--scribe-accent);
+}
+
+.scribe-note-stats-header-action.mod-hidden {
+	display: none;
+}
+
+/* The popup: a 32px-padded dialog a little wider than Obsidian's default. Every
+   color is an Obsidian variable, so it follows the light and dark themes on its
+   own; the one brand color, --scribe-accent, has its own dark-theme value. */
+.scribe-note-stats-modal {
+	width: calc(var(--dialog-width) + var(--size-4-4));
+	padding: var(--size-4-8);
+	background: var(--scribe-popup-bg);
+}
+
+/* The "Note stats" eyebrow is as tall as the close (x) button and level with
+   it, so the two read as one row at the top of the dialog. */
+.scribe-note-stats-modal .modal-title {
+	margin: 0 0 var(--size-4-6);
+	font-size: inherit;
+	line-height: normal;
+}
+
+.scribe-note-stats-modal .modal-close-button {
+	top: var(--size-4-8);
+	right: var(--size-4-6);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--size-4-8);
+	height: var(--size-4-8);
+}
+
+.scribe-note-stats-eyebrow {
+	display: flex;
+	align-items: center;
+	height: var(--size-4-8);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-weight-medium);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.scribe-note-stats-title-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--size-4-3);
+}
+
+.scribe-note-stats-title {
+	color: var(--text-normal);
+	font-family: var(--font-text);
+	font-size: var(--font-ui-large, 20px);
+	font-weight: var(--font-weight-bold);
+}
+
+.scribe-note-stats-hero {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: var(--size-4-4);
+	margin-top: var(--size-4-8);
+}
+
+.scribe-note-stats-hero-main {
+	display: flex;
+	align-items: baseline;
+	gap: var(--size-4-2);
+}
+
+.scribe-note-stats-hero-value {
+	color: var(--text-normal);
+	font-family: var(--font-text);
+	font-size: calc(var(--font-ui-large, 20px) * 2.4);
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+
+.scribe-note-stats-hero-unit {
+	color: var(--text-muted);
+	font-size: calc(var(--font-ui-medium, 15px) * 1.3);
+}
+
+.scribe-note-stats-target {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	text-align: right;
+}
+
+.scribe-note-stats-target-percent {
+	color: var(--text-normal);
+	font-weight: var(--font-weight-bold);
+}
+
+.scribe-note-stats-bar {
+	height: var(--size-2-1);
+	margin-top: var(--size-4-4);
+	border-radius: var(--radius-s);
+	background: var(--background-modifier-border);
+	overflow: hidden;
+}
+
+.scribe-note-stats-bar-fill {
+	width: var(--progress, 0%);
+	height: 100%;
+	border-radius: var(--radius-s);
+	background: var(--scribe-accent);
+}
+
+.scribe-note-stats-strip {
+	display: flex;
+	margin-top: var(--size-4-8);
+	border-top: 1px solid var(--background-modifier-border);
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.scribe-note-stats-cell {
+	flex: 1 1 auto;
+	padding: var(--size-4-4) var(--size-4-3);
+}
+
+.scribe-note-stats-cell + .scribe-note-stats-cell {
+	border-left: 1px solid var(--background-modifier-border);
+}
+
+.scribe-note-stats-cell:first-child {
+	padding-left: 0;
+}
+
+.scribe-note-stats-cell-label {
+	display: flex;
+	align-items: center;
+	white-space: nowrap;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.scribe-note-stats-cell-value {
+	margin-top: var(--size-2-2);
+	color: var(--text-normal);
+	font-size: var(--font-ui-large, 20px);
+	font-weight: var(--font-weight-medium);
+	font-variant-numeric: tabular-nums;
+}
+
+.scribe-note-stats-cell-unit {
+	margin-left: var(--size-2-1);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-weight-normal);
+}
+
+.scribe-note-stats-ratios {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2) var(--size-4-6);
+	margin-top: var(--size-4-4);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.scribe-note-stats-ratio-value {
+	color: var(--text-normal);
+	font-weight: var(--font-weight-medium);
+}
+
+/* ---- Help (?) icon beside a stat label ---- */
+
+.scribe-help-icon {
+	--icon-size: var(--icon-xs);
+
+	display: inline-flex;
+	vertical-align: middle;
+	margin-left: var(--size-2-1);
+	color: var(--text-faint);
+	cursor: help;
+}
+
+.scribe-help-icon:hover {
+	color: var(--text-muted);
+}
