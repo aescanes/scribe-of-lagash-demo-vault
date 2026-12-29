@@ -23,22 +23,8 @@
               "icon": "lucide-file",
               "title": "Start here"
             }
-          },
-          {
-            "id": "bf60be9c0b664509",
-            "type": "leaf",
-            "state": {
-              "type": "scribe-line-view",
-              "state": {
-                "storyView": "storylines",
-                "dateOrder": "asc"
-              },
-              "icon": "scribe-lines",
-              "title": "(SL) Visualization: StoryLines"
-            }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -209,7 +195,7 @@
       "scribe-of-lagash-focus:(SL) Focus mode": false
     }
   },
-  "active": "bf60be9c0b664509",
+  "active": "b163e5336bd45b9b",
   "lastOpenFiles": [
     "Start here.md"
   ]
